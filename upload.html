@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload - Secure Data Analysis Web Portal</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <header>
+        <h2>Secure Analyst</h2>
+        <nav>
+            <a href="Home Page.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analysis.html">Analysis</a>
+            <a href="visualize.html">Visualize</a>
+            <a href="upload.html" class="active">Upload</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="dashboard-header">
+            <div>
+                <h1>Upload Dataset</h1>
+                <p class="dashboard-subtitle">Securely upload and process your data files</p>
+            </div>
+            <a href="dashboard.html" class="button button-secondary">View Datasets</a>
+        </section>
+
+        <section class="upload-section">
+            <div class="card upload-card">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" style="display: none;">
+                    <div class="upload-content" id="uploadContent">
+                        <div class="upload-icon">📁</div>
+                        <h3>Drag & Drop your file here</h3>
+                        <p>or click to browse</p>
+                        <div class="upload-formats">
+                            <span>Supported: CSV, XLSX, XLS</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Uploading...</p>
+                </div>
+                <div class="upload-success" id="uploadSuccess" style="display: none;">
+                    <div class="success-icon">✓</div>
+                    <h3>Upload Successful!</h3>
+                    <p>Your dataset has been securely uploaded and processed</p>
+                    <div class="success-actions">
+                        <a href="analysis.html" class="button">Analyze Dataset</a>
+                        <a href="dashboard.html" class="button button-secondary">Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="upload-info-grid">
+            <div class="card">
+                <h3>📋 Upload Guidelines</h3>
+                <ul class="info-list">
+                    <li>Maximum file size: 50MB</li>
+                    <li>Supported formats: CSV, Excel (XLSX, XLS)</li>
+                    <li>First row should contain column headers</li>
+                    <li>Data should be clean and properly formatted</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>🔒 Security & Privacy</h3>
+                <ul class="info-list">
+                    <li>All uploads are encrypted in transit</li>
+                    <li>Data is stored securely with access controls</li>
+                    <li>Your data remains private and confidential</li>
+                    <li>Compliance with data protection standards</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>⚡ Processing</h3>
+                <ul class="info-list">
+                    <li>Automatic data validation on upload</li>
+                    <li>Quick processing for immediate analysis</li>
+                    <li>Data quality checks performed</li>
+                    <li>Ready for visualization after processing</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="upload-history">
+            <div class="card">
+                <h3>Recent Uploads</h3>
+                <div class="history-list">
+                    <div class="history-item">
+                        <div class="history-icon">📊</div>
+                        <div class="history-content">
+                            <p class="history-name">Sales Data Q4 2024</p>
+                            <p class="history-meta">2 hours ago • 1.2 MB</p>
+                        </div>
+                        <div class="history-status success">Processed</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-icon">📈</div>
+                        <div class="history-content">
+                            <p class="history-name">Customer Analytics</p>
+                            <p class="history-meta">1 day ago • 856 KB</p>
+                        </div>
+                        <div class="history-status success">Processed</div>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-icon">📋</div>
+                        <div class="history-content">
+                            <p class="history-name">Product Performance</p>
+                            <p class="history-meta">3 days ago • 2.1 MB</p>
+                        </div>
+                        <div class="history-status success">Processed</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadContent = document.getElementById('uploadContent');
+        const fileInput = document.getElementById('fileInput');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const uploadSuccess = document.getElementById('uploadSuccess');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // Click handler to open file picker
+        uploadContent.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fileInput.click();
+        });
+
+        // Also make the entire upload area clickable
+        uploadArea.addEventListener('click', (e) => {
+            // Only trigger if clicking on the upload area itself, not on child elements
+            if (e.target === uploadArea || e.target.closest('.upload-content')) {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect({ target: fileInput });
+            }
+        });
+
+        // File input change handler
+        fileInput.addEventListener('change', (e) => {
+            handleFileSelect(e);
+        });
+
+        const BACKEND_URL = 'http://localhost:5001';
+        let progressInterval = null; // Declare outside function scope
+
+        async function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            const validTypes = ['text/csv', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+            const validExtensions = ['.csv', '.xls', '.xlsx'];
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+            if (!validExtensions.includes(fileExtension)) {
+                alert('Please upload a CSV or Excel file');
+                return;
+            }
+
+            // Validate file size (50MB)
+            if (file.size > 50 * 1024 * 1024) {
+                alert('File size exceeds 50MB limit');
+                return;
+            }
+
+            // Show progress
+            uploadArea.style.display = 'none';
+            uploadProgress.style.display = 'block';
+            uploadSuccess.style.display = 'none';
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Starting upload...';
+
+            // Clear any existing interval
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+
+            try {
+                // Create FormData
+                const formData = new FormData();
+                formData.append('file', file);
+
+                // Upload to backend using fetch API
+                const uploadUrl = `${BACKEND_URL}/api/upload`;
+                console.log('Uploading to:', uploadUrl);
+                
+                // Simulate progress (fetch doesn't support upload progress natively)
+                let currentProgress = 0;
+                progressInterval = setInterval(() => {
+                    currentProgress = Math.min(currentProgress + 3, 90); // Cap at 90% until upload completes
+                    progressFill.style.width = currentProgress + '%';
+                    progressText.textContent = `Uploading... ${currentProgress}%`;
+                }, 200);
+                
+                const response = await fetch(uploadUrl, {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include', // Include cookies for session
+                    // Don't set Content-Type header - browser will set it with boundary
+                });
+                
+                // Clear progress interval
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || `HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Upload success:', data);
+                
+                // Show 100% completion
+                progressFill.style.width = '100%';
+                progressText.textContent = 'Upload complete!';
+                
+                setTimeout(() => {
+                    uploadProgress.style.display = 'none';
+                    uploadSuccess.style.display = 'block';
+                }, 500);
+                
+            } catch (error) {
+                console.error('Upload error:', error);
+                if (progressInterval) {
+                    clearInterval(progressInterval);
+                    progressInterval = null;
+                }
+                alert('Upload failed: ' + error.message + '\n\nPlease check:\n1. Backend is running on http://localhost:5001\n2. Open browser console (F12) for details\n3. Try visiting http://localhost:5001/health in your browser');
+                uploadArea.style.display = 'block';
+                uploadProgress.style.display = 'none';
+            }
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Upload failed: ' + error.message);
+                uploadArea.style.display = 'block';
+                uploadProgress.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

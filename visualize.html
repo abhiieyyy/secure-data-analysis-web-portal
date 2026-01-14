@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization - Secure Data Analysis Web Portal</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <h2>Secure Analyst</h2>
+        <nav>
+            <a href="Home Page.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analysis.html">Analysis</a>
+            <a href="visualize.html" class="active">Visualize</a>
+            <a href="upload.html">Upload</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="dashboard-header">
+            <div>
+                <h1>Data Visualization</h1>
+                <p class="dashboard-subtitle">Create beautiful charts and graphs from your data</p>
+            </div>
+            <a href="analysis.html" class="button">Analyze Data First</a>
+        </section>
+
+        <section class="visualization-controls">
+            <div class="card">
+                <h3>Chart Configuration</h3>
+                <div class="form-group">
+                    <label>Dataset</label>
+                    <select class="dataset-select" id="chartDataset">
+                        <option value="">Select dataset...</option>
+                        <option value="dataset1">Sales Data Q4 2024</option>
+                        <option value="dataset2">Customer Analytics</option>
+                        <option value="dataset3">Product Performance</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Chart Type</label>
+                    <select class="dataset-select" id="chartType">
+                        <option value="line">Line Chart</option>
+                        <option value="bar">Bar Chart</option>
+                        <option value="pie">Pie Chart</option>
+                        <option value="doughnut">Doughnut Chart</option>
+                    </select>
+                </div>
+                <button class="button" style="width: 100%; margin-top: 16px;" onclick="generateChart()">Generate Chart</button>
+            </div>
+        </section>
+
+        <section class="visualization-display">
+            <div class="card chart-card-large">
+                <div class="chart-header">
+                    <h3>Data Visualization</h3>
+                    <div class="chart-actions">
+                        <button class="chart-action-btn" onclick="downloadChart()">📥 Download</button>
+                        <button class="chart-action-btn" onclick="shareChart()">🔗 Share</button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="visualizationChart"></canvas>
+                    <div class="chart-placeholder" id="chartPlaceholder">
+                        <div class="placeholder-content">
+                            <div class="placeholder-icon">📊</div>
+                            <p>Select a dataset and chart type to generate visualization</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="visualization-grid">
+            <div class="card">
+                <h3>Quick Charts</h3>
+                <div class="quick-charts">
+                    <button class="quick-chart-btn" onclick="loadQuickChart('line')">
+                        <span class="chart-icon">📈</span>
+                        <span>Trend Analysis</span>
+                    </button>
+                    <button class="quick-chart-btn" onclick="loadQuickChart('bar')">
+                        <span class="chart-icon">📊</span>
+                        <span>Comparison</span>
+                    </button>
+                    <button class="quick-chart-btn" onclick="loadQuickChart('pie')">
+                        <span class="chart-icon">🥧</span>
+                        <span>Distribution</span>
+                    </button>
+                    <button class="quick-chart-btn" onclick="loadQuickChart('doughnut')">
+                        <span class="chart-icon">🍩</span>
+                        <span>Proportions</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Chart Settings</h3>
+                <div class="chart-settings">
+                    <div class="setting-item">
+                        <label>Chart Title</label>
+                        <input type="text" class="setting-input" id="chartTitle" placeholder="Enter chart title">
+                    </div>
+                    <div class="setting-item">
+                        <label>Color Scheme</label>
+                        <select class="setting-input" id="colorScheme">
+                            <option value="default">Default</option>
+                            <option value="vibrant">Vibrant</option>
+                            <option value="pastel">Pastel</option>
+                            <option value="monochrome">Monochrome</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="showLegend" checked>
+                            Show Legend
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="showGrid" checked>
+                            Show Grid
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        function generateChart() {
+            const dataset = document.getElementById('chartDataset').value;
+            const chartType = document.getElementById('chartType').value;
+
+            if (!dataset) {
+                alert('Please select a dataset first');
+                return;
+            }
+
+            const ctx = document.getElementById('visualizationChart').getContext('2d');
+            document.getElementById('chartPlaceholder').style.display = 'none';
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const colors = getColorScheme();
+            const data = getChartData(chartType);
+
+            chartInstance = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: chartType === 'pie' || chartType === 'doughnut' ? '' : 'Data',
+                        data: data.values,
+                        backgroundColor: colors.background,
+                        borderColor: colors.border,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: document.getElementById('showLegend').checked,
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: document.getElementById('chartTitle').value || 'Data Visualization'
+                        }
+                    },
+                    scales: chartType === 'pie' || chartType === 'doughnut' ? {} : {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: document.getElementById('showGrid').checked
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: document.getElementById('showGrid').checked
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function loadQuickChart(type) {
+            document.getElementById('chartType').value = type;
+            document.getElementById('chartDataset').value = 'dataset1';
+            generateChart();
+        }
+
+        function getChartData(type) {
+            if (type === 'pie' || type === 'doughnut') {
+                return {
+                    labels: ['Category A', 'Category B', 'Category C', 'Category D'],
+                    values: [30, 25, 20, 25]
+                };
+            } else {
+                return {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    values: [12, 19, 15, 25, 22, 30]
+                };
+            }
+        }
+
+        function getColorScheme() {
+            const scheme = document.getElementById('colorScheme').value;
+            const schemes = {
+                default: {
+                    background: ['rgba(102, 126, 234, 0.8)', 'rgba(118, 75, 162, 0.8)', 'rgba(240, 147, 251, 0.8)', 'rgba(79, 172, 254, 0.8)'],
+                    border: ['rgba(102, 126, 234, 1)', 'rgba(118, 75, 162, 1)', 'rgba(240, 147, 251, 1)', 'rgba(79, 172, 254, 1)']
+                },
+                vibrant: {
+                    background: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A'],
+                    border: ['#FF5252', '#26A69A', '#29B6F6', '#FF8A65']
+                },
+                pastel: {
+                    background: ['#FFB3BA', '#BAFFC9', '#BAE1FF', '#FFFFBA'],
+                    border: ['#FF9FA6', '#9AFFB3', '#9AD1FF', '#FFFF9A']
+                },
+                monochrome: {
+                    background: ['rgba(0, 0, 0, 0.1)', 'rgba(0, 0, 0, 0.2)', 'rgba(0, 0, 0, 0.3)', 'rgba(0, 0, 0, 0.4)'],
+                    border: ['rgba(0, 0, 0, 0.3)', 'rgba(0, 0, 0, 0.4)', 'rgba(0, 0, 0, 0.5)', 'rgba(0, 0, 0, 0.6)']
+                }
+            };
+            return schemes[scheme] || schemes.default;
+        }
+
+        function downloadChart() {
+            if (!chartInstance) {
+                alert('Please generate a chart first');
+                return;
+            }
+            const url = chartInstance.toBase64Image();
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chart.png';
+            a.click();
+        }
+
+        function shareChart() {
+            if (!chartInstance) {
+                alert('Please generate a chart first');
+                return;
+            }
+            alert('Share functionality - Copy chart link or export image');
+        }
+
+        const BACKEND_URL = 'http://localhost:5001';
+
+        // Update generateChart to use backend
+        const originalGenerateChart = generateChart;
+        generateChart = async function() {
+            const dataset = document.getElementById('chartDataset').value;
+            const chartType = document.getElementById('chartType').value;
+
+            if (!dataset) {
+                // Try to load from backend
+                try {
+                    const chartUrl = `${BACKEND_URL}/api/chart?type=${chartType}`;
+                    const img = document.createElement('img');
+                    img.src = chartUrl;
+                    img.style.maxWidth = '100%';
+                    img.style.height = 'auto';
+                    
+                    img.onerror = function() {
+                        // Fallback to client-side chart
+                        originalGenerateChart();
+                    };
+                    
+                    img.onload = function() {
+                        document.getElementById('chartPlaceholder').style.display = 'none';
+                        const canvas = document.getElementById('visualizationChart');
+                        canvas.style.display = 'none';
+                        
+                        // Remove existing chart image if any
+                        const existingImg = document.querySelector('.chart-container img');
+                        if (existingImg) {
+                            existingImg.remove();
+                        }
+                        
+                        // Add new chart image
+                        img.className = 'server-chart';
+                        document.querySelector('.chart-container').appendChild(img);
+                    };
+                } catch (error) {
+                    console.error('Error loading server chart:', error);
+                    originalGenerateChart();
+                }
+            } else {
+                originalGenerateChart();
+            }
+        };
+
+        // Try to load chart from server on page load
+        window.addEventListener('load', function() {
+            const chartType = document.getElementById('chartType').value;
+            const chartUrl = `${BACKEND_URL}/api/chart?type=${chartType}`;
+            const img = document.createElement('img');
+            img.src = chartUrl;
+            img.style.maxWidth = '100%';
+            img.style.height = 'auto';
+            
+            img.onerror = function() {
+                // Server chart not available, keep placeholder
+            };
+            
+            img.onload = function() {
+                document.getElementById('chartPlaceholder').style.display = 'none';
+                const canvas = document.getElementById('visualizationChart');
+                canvas.style.display = 'none';
+                
+                // Remove existing chart image if any
+                const existingImg = document.querySelector('.chart-container img');
+                if (existingImg) {
+                    existingImg.remove();
+                }
+                
+                img.className = 'server-chart';
+                document.querySelector('.chart-container').appendChild(img);
+            };
+        });
+    </script>
+</body>
+</html>

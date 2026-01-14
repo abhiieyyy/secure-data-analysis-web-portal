@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - Secure Data Analysis Web Portal</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+    <header>
+        <h2>Secure Analyst</h2>
+        <nav>
+            <a href="Home Page.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analysis.html" class="active">Analysis</a>
+            <a href="visualize.html">Visualize</a>
+            <a href="upload.html">Upload</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="dashboard-header">
+            <div>
+                <h1>Dataset Analysis</h1>
+                <p class="dashboard-subtitle">Analyze and explore your data insights</p>
+            </div>
+            <a href="upload.html" class="button">Upload New Dataset</a>
+        </section>
+
+        <section class="analysis-controls">
+            <div class="card">
+                <h3>Select Dataset</h3>
+                <select class="dataset-select" id="datasetSelect">
+                    <option value="">Choose a dataset...</option>
+                    <option value="dataset1">Sales Data Q4 2024</option>
+                    <option value="dataset2">Customer Analytics</option>
+                    <option value="dataset3">Product Performance</option>
+                </select>
+                <button class="button" style="margin-top: 16px; width: 100%;" onclick="analyzeData()">Run Analysis</button>
+            </div>
+        </section>
+
+        <section class="analysis-stats">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3>Total Rows</h3>
+                    <p class="stat-value" id="rowCount">—</p>
+                    <span class="stat-change neutral">Data entries</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <h3>Columns</h3>
+                    <p class="stat-value" id="columnCount">—</p>
+                    <span class="stat-change neutral">Data fields</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-content">
+                    <h3>Min Value</h3>
+                    <p class="stat-value" id="minValue">—</p>
+                    <span class="stat-change neutral">Lowest entry</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📉</div>
+                <div class="stat-content">
+                    <h3>Max Value</h3>
+                    <p class="stat-value" id="maxValue">—</p>
+                    <span class="stat-change neutral">Highest entry</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="analysis-results">
+            <div class="card">
+                <h3>Data Summary</h3>
+                <div class="data-summary" id="dataSummary">
+                    <p class="empty-state">Select a dataset and click "Run Analysis" to view insights</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="analysis-grid">
+            <div class="card">
+                <h3>Data Preview</h3>
+                <div class="data-preview">
+                    <table class="data-table" id="dataPreview">
+                        <thead>
+                            <tr>
+                                <th>Column 1</th>
+                                <th>Column 2</th>
+                                <th>Column 3</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="3" class="empty-table">No data selected</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Analysis Options</h3>
+                <div class="analysis-options">
+                    <label class="option-item">
+                        <input type="checkbox" checked>
+                        <span>Statistical Summary</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox" checked>
+                        <span>Data Types</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox">
+                        <span>Missing Values</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox">
+                        <span>Correlation Matrix</span>
+                    </label>
+                    <label class="option-item">
+                        <input type="checkbox">
+                        <span>Outlier Detection</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:5001';
+
+        async function analyzeData() {
+            try {
+                // Show loading state
+                document.getElementById('rowCount').textContent = 'Loading...';
+                document.getElementById('columnCount').textContent = 'Loading...';
+                document.getElementById('minValue').textContent = 'Loading...';
+                document.getElementById('maxValue').textContent = 'Loading...';
+
+                // Call backend API
+                const response = await fetch(`${BACKEND_URL}/api/analysis`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Analysis failed');
+                }
+
+                const data = await response.json();
+
+                // Update statistics
+                document.getElementById('rowCount').textContent = data.rows.toLocaleString();
+                document.getElementById('columnCount').textContent = data.columns;
+
+                // Calculate min/max from statistics
+                let minVal = null;
+                let maxVal = null;
+                
+                if (data.statistics && Object.keys(data.statistics).length > 0) {
+                    const stats = Object.values(data.statistics);
+                    minVal = Math.min(...stats.map(s => s.min).filter(v => v !== null));
+                    maxVal = Math.max(...stats.map(s => s.max).filter(v => v !== null));
+                }
+
+                document.getElementById('minValue').textContent = minVal !== null ? minVal.toLocaleString() : 'N/A';
+                document.getElementById('maxValue').textContent = maxVal !== null ? maxVal.toLocaleString() : 'N/A';
+
+                // Update data summary
+                const missingTotal = Object.values(data.missing_values || {}).reduce((a, b) => a + b, 0);
+                const totalCells = data.rows * data.columns;
+                const completeness = totalCells > 0 ? ((totalCells - missingTotal) / totalCells * 100).toFixed(1) : 100;
+
+                document.getElementById('dataSummary').innerHTML = `
+                    <div class="summary-item">
+                        <strong>Dataset:</strong> Uploaded File
+                    </div>
+                    <div class="summary-item">
+                        <strong>Analysis Date:</strong> ${new Date().toLocaleDateString()}
+                    </div>
+                    <div class="summary-item">
+                        <strong>Status:</strong> <span style="color: #10b981;">Analysis Complete</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Data Quality:</strong> ${completeness}% complete
+                    </div>
+                    <div class="summary-item">
+                        <strong>Numeric Columns:</strong> ${data.numeric_columns ? data.numeric_columns.length : 0}
+                    </div>
+                `;
+
+                // Update data preview table
+                if (data.preview && data.preview.length > 0) {
+                    const columns = Object.keys(data.preview[0]);
+                    let thead = '<thead><tr>';
+                    columns.forEach(col => {
+                        thead += `<th>${col}</th>`;
+                    });
+                    thead += '</tr></thead>';
+
+                    let tbody = '<tbody>';
+                    data.preview.forEach(row => {
+                        tbody += '<tr>';
+                        columns.forEach(col => {
+                            const value = row[col];
+                            tbody += `<td>${value !== null && value !== undefined ? value : 'N/A'}</td>`;
+                        });
+                        tbody += '</tr>';
+                    });
+                    tbody += '</tbody>';
+
+                    document.getElementById('dataPreview').innerHTML = thead + tbody;
+                } else {
+                    document.getElementById('dataPreview').innerHTML = `
+                        <thead><tr><th>No Data</th></tr></thead>
+                        <tbody><tr><td class="empty-table">No preview available</td></tr></tbody>
+                    `;
+                }
+
+            } catch (error) {
+                console.error('Analysis error:', error);
+                alert('Analysis failed: ' + error.message + '\n\nPlease make sure you have uploaded a file first.');
+                
+                // Reset to default state
+                document.getElementById('rowCount').textContent = '—';
+                document.getElementById('columnCount').textContent = '—';
+                document.getElementById('minValue').textContent = '—';
+                document.getElementById('maxValue').textContent = '—';
+            }
+        }
+
+        // Auto-analyze on page load if file is uploaded
+        window.addEventListener('load', function() {
+            // Check if user is authenticated and has uploaded a file
+            analyzeData().catch(() => {
+                // Silently fail if no file uploaded yet
+            });
+        });
+    </script>
+</body>
+</html>
